@@ -19,6 +19,9 @@ and this project adheres to [Break Versioning](https://www.taoensso.com/break-ve
 - Add `generate repository` as an alias for `generate repo`. (@sandbergja in #456)
 - Add `reload!` in `hanami console`, as an alias for `reload`. (@afomera in #444)
 - Respect the `HANAMI_APP_PATH` env var when detecting whether the CLI is running inside an app. (@sandbergja in #477)
+* Allow an app or slice to specify a custom database table name for the
+migrations.  If no custom table name is specified, the table will be
+named `schema_migrations` as before.
 
 ### Changed
 
