@@ -128,7 +128,7 @@ module Hanami
             template_engine: TEMPLATE_ENGINE_DEFAULT,
             test: TEST_FRAMEWORK_DEFAULT
           )
-            directory = inflector.underscore(app)
+            directory = app.split("-").map { inflector.underscore(_1) }.join("-")
             app = inflector.underscore(name || app)
 
             raise PathAlreadyExistsError.new(directory) if fs.exist?(directory)
