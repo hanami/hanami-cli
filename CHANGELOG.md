@@ -11,6 +11,8 @@ and this project adheres to [Break Versioning](https://www.taoensso.com/break-ve
 
 ### Changed
 
+- `reload` in `hanami console` checks the app's `config.reloading.enabled`, which replaces `config.code_reloading` in hanami. (@timriley in #487)
+
 ### Deprecated
 
 ### Removed
