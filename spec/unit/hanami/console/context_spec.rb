@@ -5,13 +5,13 @@ RSpec.describe Hanami::Console::Context do
 
   after { Hanami::Console::Plugins::UnbootedSliceWarnings.deactivate }
 
-  def build_app(code_reloading:)
+  def build_app(reloading_enabled:)
     config = Class.new do
-      def initialize(code_reloading) = @code_reloading = code_reloading
-      attr_reader :code_reloading
+      def initialize(reloading) = @reloading = reloading
+      attr_reader :reloading
 
       def console = Struct.new(:extensions).new([])
-    end.new(code_reloading)
+    end.new(double("reloading config", enabled?: reloading_enabled))
 
     Class.new do
       attr_reader :config, :reloads, :slices
@@ -28,7 +28,7 @@ RSpec.describe Hanami::Console::Context do
   end
 
   describe "slice readers" do
-    let(:app) { build_app(code_reloading: true) }
+    let(:app) { build_app(reloading_enabled: true) }
 
     it "never hides a console method of the same name" do
       app.slices.merge!(shop: :shop_slice, reload: :reload_slice)
@@ -40,7 +40,7 @@ RSpec.describe Hanami::Console::Context do
 
   describe "#reload" do
     context "when the app has code reloading enabled" do
-      let(:app) { build_app(code_reloading: true) }
+      let(:app) { build_app(reloading_enabled: true) }
 
       it "reloads the app and reports how long it took" do
         expect { console_env.reload }.to output(/Reloading\.\.\. done \(\d+ms\)/).to_stdout
@@ -75,7 +75,7 @@ RSpec.describe Hanami::Console::Context do
     end
 
     context "when reloading raises" do
-      let(:app) { build_app(code_reloading: true) }
+      let(:app) { build_app(reloading_enabled: true) }
 
       before do
         def app.reload = raise(SyntaxError, "unexpected end-of-input")
@@ -89,7 +89,7 @@ RSpec.describe Hanami::Console::Context do
     end
 
     context "when the app has code reloading disabled" do
-      let(:app) { build_app(code_reloading: false) }
+      let(:app) { build_app(reloading_enabled: false) }
 
       it "falls back to re-execing the console" do
         expect(Kernel).to receive(:exec).with(/console/)

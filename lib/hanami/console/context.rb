@@ -41,7 +41,7 @@ module Hanami
       # @api private
       # @since 3.1.0
       def reload_app
-        unless app.config.code_reloading
+        unless app.config.reloading.enabled?
           puts "Reloading..."
           return Kernel.exec("#{$PROGRAM_NAME} console")
         end
