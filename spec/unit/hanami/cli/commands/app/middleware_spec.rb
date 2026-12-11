@@ -36,3 +36,41 @@ RSpec.describe Hanami::CLI::Commands::App::Middleware, :app, :command do
     end
   end
 end
+
+RSpec.describe Hanami::CLI::Commands::App::Middleware, :app_integration, :command do
+  before do
+    with_directory(make_tmp_directory) do
+      write "config/app.rb", <<~RUBY
+        module TestApp
+          class App < Hanami::App
+          end
+        end
+      RUBY
+
+      write "config/routes.rb", <<~RUBY
+        require "hanami/routes"
+        require "rack/head"
+
+        module TestApp
+          class Routes < Hanami::Routes
+            get "/", to: "home.index"
+
+            scope "admin" do
+              use Rack::Head
+              get "/", to: "admin.index"
+            end
+          end
+        end
+      RUBY
+
+      require "hanami/setup"
+      require "hanami/prepare"
+    end
+  end
+
+  it "lists middleware added with `use` in a routes block with the block's path" do
+    command.call
+
+    expect(output).to match %r{^/admin\s+Rack::Head$}
+  end
+end
