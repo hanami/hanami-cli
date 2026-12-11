@@ -1,14 +1,13 @@
 # frozen_string_literal: true
 
-require "hanami/slice/routing/middleware/stack"
-
 RSpec.describe Hanami::CLI::MiddlewareStackInspector do
-  let(:stack) { Hanami::Slice::Routing::Middleware::Stack.new }
+  # The middleware by path, as `[path, middleware]` pairs, like the router gives.
+  let(:stack) { Hash.new { |hash, path| hash[path] = [] } }
 
   describe "#inspect" do
     it "indents from the longest path" do
-      stack.use(proc {})
-      stack.use(proc {}, path_prefix: "/a/really/really/long/path")
+      stack["/"] << [proc {}, []]
+      stack["/a/really/really/long/path"] << [proc {}, []]
 
       inspected = described_class.new(stack: stack).inspect
 
@@ -19,7 +18,7 @@ RSpec.describe Hanami::CLI::MiddlewareStackInspector do
     end
 
     it "can include inspected arguments" do
-      stack.use(proc {}, "foo")
+      stack["/"] << [proc {}, ["foo"]]
 
       inspected = described_class.new(stack: stack).inspect(include_arguments: true)
 
@@ -30,13 +29,13 @@ RSpec.describe Hanami::CLI::MiddlewareStackInspector do
 
     context "when middleware is a class" do
       it "includes its name when it's named" do
-        stack.use(proc {})
+        stack["/"] << [proc {}, []]
 
         expect(described_class.new(stack: stack).inspect).to include("Proc")
       end
 
       it "includes (class) when is anonymous" do
-        stack.use(Class.new)
+        stack["/"] << [Class.new, []]
 
         expect(described_class.new(stack: stack).inspect).to include("(class)")
       end
@@ -45,7 +44,7 @@ RSpec.describe Hanami::CLI::MiddlewareStackInspector do
     context "when middleware is a module" do
       it "includes its name when it's named" do
         Foo = Module.new
-        stack.use(Foo)
+        stack["/"] << [Foo, []]
 
         expect(described_class.new(stack: stack).inspect).to include("Foo")
       ensure
@@ -53,7 +52,7 @@ RSpec.describe Hanami::CLI::MiddlewareStackInspector do
       end
 
       it "includes (module) when is anonymous" do
-        stack.use(Module.new)
+        stack["/"] << [Module.new, []]
 
         expect(described_class.new(stack: stack).inspect).to include("(module)")
       end
@@ -61,13 +60,13 @@ RSpec.describe Hanami::CLI::MiddlewareStackInspector do
 
     context "when middleware is an instance" do
       it "includes its class name" do
-        stack.use(proc {})
+        stack["/"] << [proc {}, []]
 
         expect(described_class.new(stack: stack).inspect).to include("Proc")
       end
 
       it "includes (instance)" do
-        stack.use(proc {})
+        stack["/"] << [proc {}, []]
 
         expect(described_class.new(stack: stack).inspect).to include("(instance)")
       end

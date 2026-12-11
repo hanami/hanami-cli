@@ -44,10 +44,11 @@ module Hanami
           def call(with_arguments: DEFAULT_WITH_ARGUMENTS)
             require "hanami/prepare"
 
-            if Hanami.app.router
-              inspector = MiddlewareStackInspector.new(stack: Hanami.app.router.middleware_stack)
-              puts inspector.inspect(include_arguments: with_arguments)
-            end
+            router = Hanami.app.router
+            return unless router
+
+            inspector = MiddlewareStackInspector.new(stack: router.middleware_with_paths)
+            puts inspector.inspect(include_arguments: with_arguments)
           end
         end
       end

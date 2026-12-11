@@ -5,6 +5,9 @@ module Hanami
     # @since 2.0.0
     # @api private
     class MiddlewareStackInspector
+      # @param stack [Enumerable] the middleware as `[path, middleware]` pairs, where each middleware
+      #   is an array that starts with the middleware and its arguments
+      #
       # @since 2.0.0
       # @api private
       def initialize(stack:)
