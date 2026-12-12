@@ -67,5 +67,13 @@ RSpec.describe Hanami::CLI::Command do
 
       expect(stdout.string).to eq "  ✗ do thing\n"
     end
+
+    it "prints the output of a failed command below the failure line, and raises again with only the summary" do
+      expect {
+        command.send(:step, "bundle install") { raise Hanami::CLI::BundleInstallError.new("oops\n") }
+      }.to raise_error(Hanami::CLI::BundleInstallError, "`bundle install` failed")
+
+      expect(stdout.string).to eq "  ✗ bundle install\n    oops\n"
+    end
   end
 end

@@ -63,6 +63,10 @@ module Hanami
       # or if it raises an error. The error is raised again after the result line is printed. When
       # an unsuccessful {SystemCall::Result} fails the step, its stderr is printed below the line.
       #
+      # When a {CommandFailedError} fails the step, its output is printed below the line in the same
+      # way. The error is then raised again with only its {CommandFailedError#summary} as the
+      # message, so the output does not show twice.
+      #
       # The result line is indented to line up with the verbs of created and updated files. Its time
       # is left out when the step took less than a tenth of a second.
       #
@@ -78,8 +82,11 @@ module Hanami
 
         result = Dry::CLI::Spinner::Dot.run(step_line(Styles::ACCENT["%{spinner}"], desc), stream: stderr, &)
 
-        succeeded = result && (!result.respond_to?(:successful?) || result.successful?)
+        succeeded = step_succeeded?(result)
         result
+      rescue CommandFailedError => exception
+        failure_output = exception.output
+        raise exception.exception(exception.summary)
       ensure
         if succeeded
           seconds = (monotonic_time - start).round(1)
@@ -88,10 +95,16 @@ module Hanami
           stdout.puts line
         else
           stdout.puts step_line(Styles::FAILURE["✗"], desc)
-          print_failure_output(result.stderr) if result.is_a?(SystemCall::Result)
+          failure_output = result.stderr if result.is_a?(SystemCall::Result)
+          print_failure_output(failure_output)
         end
       end
       # rubocop:enable Metrics/AbcSize
+
+      # Returns whether a value returned from a {#step}'s block means the step succeeded.
+      def step_succeeded?(result)
+        result && (!result.respond_to?(:successful?) || result.successful?)
+      end
 
       # Pads the mark assuming it is one character wide, including the spinner.
       def step_line(mark, desc)
@@ -103,7 +116,8 @@ module Hanami
         Process.clock_gettime(Process::CLOCK_MONOTONIC)
       end
 
-      # Prints the output of a failed step or system call, indented below the line that names it.
+      # Prints the output of a failed step or system call, indented under the line that reported the
+      # failure.
       def print_failure_output(output)
         lines = output.to_s.lines
         stdout.puts(lines.map { |line| "    #{line}" }) unless lines.empty?

@@ -73,7 +73,7 @@ RSpec.describe Hanami::CLI::Commands::App::Generate::Slice, :app do
       expect(fs.read("slices/#{slice}/action.rb")).to eq(action)
       expect(output).to include("create  slices/#{slice}/action.rb")
       expect(fs.read("slices/#{slice}/actions/.keep")).to eq("")
-      expect(output).to include("create  slices/#{slice}/actions/.keep")
+      expect(output).to include("create  slices/#{slice}/actions/\n")
 
       # Relation
       relation = <<~EXPECTED
@@ -89,7 +89,7 @@ RSpec.describe Hanami::CLI::Commands::App::Generate::Slice, :app do
       expect(fs.read("slices/admin/db/relation.rb")).to eq(relation)
       expect(output).to include("create  slices/admin/db/relation.rb")
       expect(fs.read("slices/admin/relations/.keep")).to eq("")
-      expect(output).to include("create  slices/admin/relations/.keep")
+      expect(output).to include("create  slices/admin/relations/\n")
 
       # Repo
       repo = <<~EXPECTED
@@ -105,7 +105,7 @@ RSpec.describe Hanami::CLI::Commands::App::Generate::Slice, :app do
       expect(fs.read("slices/admin/db/repo.rb")).to eq(repo)
       expect(output).to include("create  slices/admin/db/repo.rb")
       expect(fs.read("slices/admin/repos/.keep")).to eq("")
-      expect(output).to include("create  slices/admin/repos/.keep")
+      expect(output).to include("create  slices/admin/repos/\n")
 
       # Struct
       struct = <<~EXPECTED
@@ -121,7 +121,7 @@ RSpec.describe Hanami::CLI::Commands::App::Generate::Slice, :app do
       expect(fs.read("slices/admin/db/struct.rb")).to eq(struct)
       expect(output).to include("create  slices/admin/db/struct.rb")
       expect(fs.read("slices/admin/structs/.keep")).to eq("")
-      expect(output).to include("create  slices/admin/structs/.keep")
+      expect(output).to include("create  slices/admin/structs/\n")
 
       view = <<~RUBY
         # auto_register: false
@@ -148,7 +148,7 @@ RSpec.describe Hanami::CLI::Commands::App::Generate::Slice, :app do
       expect(fs.read("slices/#{slice}/mailer.rb")).to eq(mailer)
       expect(output).to include("create  slices/#{slice}/mailer.rb")
       expect(fs.read("slices/#{slice}/mailers/.keep")).to eq("")
-      expect(output).to include("create  slices/#{slice}/mailers/.keep")
+      expect(output).to include("create  slices/#{slice}/mailers/\n")
 
       helpers = <<~RUBY
         # auto_register: false

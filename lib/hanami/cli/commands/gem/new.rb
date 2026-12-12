@@ -111,7 +111,7 @@ module Hanami
             @system_call = system_call
           end
 
-          # rubocop:disable Metrics/AbcSize
+          # rubocop:disable Metrics/AbcSize, Metrics/PerceivedComplexity
 
           def call(
             app:,
@@ -136,11 +136,12 @@ module Hanami
 
             normalized_database ||= normalize_database(database)
 
-            start = monotonic_time
+            installed_cleanly = false
 
-            # This heading stands in for the directory's own "create" line
-            heading("Creating #{directory}/")
+            puts Styles::PLAIN["Creating your new Hanami app in "] + Styles::EMPHASIS["#{directory}/"]
             fs.mkdir(directory, report: false)
+
+            heading("Generating files")
             fs.chdir(directory) do
               context = Generators::Context.new(
                 inflector,
@@ -157,20 +158,18 @@ module Hanami
                 test_framework: test
               )
               generator.call(app, context: context) do
-                if skip_install
-                  puts
-                  puts Styles::WARNING[
-                    "Skipping installation, please enter `#{app}' directory and run `bundle exec hanami install'"
-                  ]
-                else
-                  install(head:, skip_assets:, skip_git:)
-                end
+                installed_cleanly = install(head:, skip_assets:, skip_git:) unless skip_install
               end
             end
 
-            print_next_steps(directory, start:) unless skip_install
+            if skip_install || installed_cleanly
+              print_next_steps(directory, installed: !skip_install)
+            else
+              print_next_steps_after_failure(directory)
+              throw :exit, 1
+            end
           end
-          # rubocop:enable Metrics/AbcSize
+          # rubocop:enable Metrics/AbcSize, Metrics/PerceivedComplexity
 
           private
 
@@ -193,60 +192,97 @@ module Hanami
 
           # Installs the new app's gems and npm packages, runs `hanami install`, and initializes git.
           #
-          # @api private
+          # A failed `bundle install` or `hanami install` raises an error, since nothing after it can
+          # work. The other steps can fail without stopping the steps after them.
+          #
+          # @return [Boolean] whether every step succeeded
           def install(head:, skip_assets:, skip_git:)
             heading("Installing")
 
-            step("bundle install") { bundler.install! }
-            step("npm install") { system_call.call("npm", ["install"]) } unless skip_assets
-            step("hanami install") { run_install_command!(head:) }
-            step("bundle binstubs hanami-cli rake") { install_binstubs! }
-            step("git init") { system_call.call("git", ["init"]) } unless skip_git
+            results = []
+            results << step("bundle install") { bundler.install! }
+            results << step("npm install") { system_call.call("npm", ["install"]) } unless skip_assets
+            results << step("hanami install") { run_install_command!(head:) }
+            results << step("bundle binstubs hanami-cli rake") { install_binstubs! }
+            results << step("git init") { system_call.call("git", ["init"]) } unless skip_git
+
+            results.all? { |result| step_succeeded?(result) }
           end
 
+          # Runs `hanami install`, which installs any gems that plugins add to the Gemfile in their
+          # `before "install"` hooks (such as test gems from hanami-rspec or hanami-minitest).
           def run_install_command!(head:)
             head_flag = head ? " --head" : ""
             bundler.exec("hanami install#{head_flag}").tap do |result|
-              if result.successful?
-                bundler.exec("check").successful? || bundler.exec("install")
-              else
-                raise HanamiInstallError.new(result.stderr)
-              end
+              raise HanamiInstallError.new(result.stderr) unless result.successful?
             end
           end
 
-          # @api private
           def install_binstubs!
             bundler.bundle("binstubs hanami-cli rake")
           end
 
           # Prints a heading for the output that follows it. The blank line above sets it apart from
-          # the output before it, or from the command the user typed.
-          #
-          # @api private
+          # the output before it.
           def heading(text)
             puts
             puts Styles::EMPHASIS[text]
           end
 
-          # Prints how long the app took to create (since `start`), then the commands to start
-          # working on it. These match the "Getting started" steps in the app's README.
+          # Prints the commands to start working on the app. These match the "Getting started" steps
+          # in the app's README.
           #
-          # @api private
-          def print_next_steps(directory, start:)
-            seconds = monotonic_time - start
+          # When the app is not `installed` (with `--skip-install`), the commands begin with the
+          # install steps that we skipped.
+          #
+          # This leaves out the total time taken, so nothing distracts from the title. Each install
+          # step shows its own time.
+          def print_next_steps(directory, installed:)
+            title = installed ? "🌸 Your new Hanami app is ready!" : "🌸 Your new Hanami app is ready to install!"
+
+            commands = ["cd #{directory}"]
+            commands += ["bundle install", "bundle exec hanami install"] unless installed
+            commands += ["bin/setup", "bin/dev"]
 
             puts
-            puts Styles::ACCENT["🌸 Your new Hanami app is ready!"] + " " + Styles::MUTED[format("(%.1fs)", seconds)]
+            puts Styles::ACCENT[title]
             puts
-            puts Styles::EMPHASIS["  cd #{directory}"]
-            puts Styles::EMPHASIS["  bin/setup"]
-            puts Styles::EMPHASIS["  bin/dev"]
+            print_commands(commands)
             puts
-            puts "View your app at http://localhost:2300"
+            puts Styles::PLAIN["Visit your app at "] + Styles::LINK["http://localhost:2300"]
             puts
-            puts "📚 Learn more   https://hanakai.org/learn/hanami"
-            puts "💬 Join us      https://hanakai.org/community"
+            print_site_link
+          end
+
+          # Prints the commands to start working on the app, after some install steps failed.
+          #
+          # The errors from the failed steps are already printed above, so we point the user back to
+          # them.
+          def print_next_steps_after_failure(directory)
+            puts
+            puts Styles::WARNING["⚠️ Your new Hanami app is created, but some steps failed. Review the errors above."]
+            puts
+            print_commands(["cd #{directory}", "bin/setup", "bin/dev"])
+            puts
+            print_site_link
+          end
+
+          # Prints the commands for the user to run next, indented below a "Start your app" header.
+          #
+          # Each command follows a dimmed `$` prompt, to show it is a shell command without drawing
+          # attention away from the command itself.
+          def print_commands(commands)
+            puts Styles::EMPHASIS["Start your app"]
+            commands.each { |command| puts Styles::MUTED["  $ "] + command }
+          end
+
+          # Prints a link to the Hanakai site, for learning more and meeting the community. This is a
+          # sentence, like the "Visit your app at" line above it.
+          #
+          # It is dimmed, as a quiet footer, so it does not compete with the commands and the app's
+          # URL above it.
+          def print_site_link
+            puts Styles::MUTED["Learn more and say hi at https://hanakai.org"]
           end
         end
       end
