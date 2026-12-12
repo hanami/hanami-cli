@@ -11,6 +11,7 @@ and this project adheres to [Break Versioning](https://www.taoensso.com/break-ve
 
 ### Changed
 
+- In the generated new app `Gemfile`, require dry-validation `~> 1.12`. This version is needed for Hanami i18n support in Dry Validation contracts. (@timriley)
 - `reload` in `hanami console` checks the app's `config.reloading.enabled`, which replaces `config.code_reloading` in hanami. (@timriley in #487)
 
 ### Deprecated
