@@ -118,13 +118,20 @@ module Hanami
       #     create  app/actions/books/index.rb
       #     update  config/routes.rb
       #       skip  spec/actions/books/index_spec.rb
+      #
+      # A `.keep` file only holds its directory in place (git does not track empty directories), so
+      # this reports the directory instead, the same way {#mkdir} does:
+      #
+      #     create  app/actions/
       def report(verb, path)
         path = path.to_s
-
-        # A `.keep` file only holds its directory in place, so it matters less than the files around it
-        path = Styles::MUTED[path] if ::File.basename(path) == ".keep"
+        path = dir_path(::File.dirname(path)) if keepfile_in_subdirectory?(path)
 
         stdout.puts verb.rjust(REPORT_VERB_WIDTH) + "  " + path
+      end
+
+      def keepfile_in_subdirectory?(path)
+        ::File.basename(path) == ".keep" && ::File.dirname(path) != "."
       end
 
       def dir_path(path)

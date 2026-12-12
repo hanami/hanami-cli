@@ -37,4 +37,19 @@ RSpec.describe Hanami::CLI::Files do
       end
     end
   end
+
+  describe "reporting a .keep file" do
+    it "reports its directory instead, since the file only holds the directory in place" do
+      fs.create("app/actions/.keep", "")
+
+      expect(fs.exist?("app/actions/.keep")).to be true
+      expect(stdout.string).to eq "  create  app/actions/\n"
+    end
+
+    it "reports the file itself when it is at the top level, with no directory to report" do
+      fs.create(".keep", "")
+
+      expect(stdout.string).to eq "  create  .keep\n"
+    end
+  end
 end

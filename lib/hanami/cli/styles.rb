@@ -35,6 +35,14 @@ module Hanami
 
       EMPHASIS = style.bold
       MUTED = style.dim
+
+      # For a link the user should open next, such as the URL of their running app. Underlined, as
+      # links usually are, and bold to stand apart from other links nearby.
+      LINK = style.bold.underline
+
+      # No style at all. Use this to start a line with plain text when styled text comes after it
+      # (`PLAIN["Visit your app at "] + LINK[url]`), so the styled text stays unrendered.
+      PLAIN = style
     end
   end
 end

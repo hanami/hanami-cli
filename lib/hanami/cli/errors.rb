@@ -17,27 +17,58 @@ module Hanami
     class NotImplementedError < Error
     end
 
-    # @since 2.0.0
-    # @api public
-    class BundleInstallError < Error
-      def initialize(message)
-        super("`bundle install' failed\n\n\n#{message.inspect}")
+    # Raised when a system command fails. The message includes the command's output (usually its
+    # stderr), so the user can see what went wrong.
+    #
+    # When raised inside {Command#step}, the step prints the output below its failure line instead,
+    # and raises the error again with only its {#summary} as the message.
+    #
+    # @api private
+    class CommandFailedError < Error
+      # @return [String] the command that failed
+      attr_reader :command
+
+      # @return [String] the command's output
+      attr_reader :output
+
+      def initialize(command, output)
+        @command = command
+        @output = output.to_s
+
+        message = summary
+        message += "\n\n#{@output.chomp}" unless @output.strip.empty?
+        super(message)
+      end
+
+      # Returns a short message like "`bundle install` failed", without the command's output.
+      #
+      # @return [String]
+      def summary
+        "`#{command}` failed"
       end
     end
 
     # @since 2.0.0
     # @api public
-    class HanamiInstallError < Error
-      def initialize(message)
-        super("`hanami install' failed\n\n\n#{message.inspect}")
+    class BundleInstallError < CommandFailedError
+      def initialize(output)
+        super("bundle install", output)
+      end
+    end
+
+    # @since 2.0.0
+    # @api public
+    class HanamiInstallError < CommandFailedError
+      def initialize(output)
+        super("hanami install", output)
       end
     end
 
     # @since 2.1.0
     # @api public
-    class HanamiExecError < Error
-      def initialize(cmd, message)
-        super("`bundle exec hanami #{cmd}' failed\n\n\n#{message.inspect}")
+    class HanamiExecError < CommandFailedError
+      def initialize(cmd, output)
+        super("bundle exec hanami #{cmd}", output)
       end
     end
 

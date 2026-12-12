@@ -48,11 +48,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
       .at_least(1)
       .and_return(successful_system_call_result)
 
-    expect(bundler).to receive(:exec)
-      .with("check")
-      .at_least(1)
-      .and_return(successful_system_call_result)
-
     app_name = "HanamiTeam"
     app = "hanami_team"
     module_name = "HanamiTeam"
@@ -105,17 +100,20 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
       .with("hanami install")
       .and_return(successful_system_call_result)
 
-    expect(bundler).to receive(:exec)
-      .with("check")
-      .at_least(1)
-      .and_return(successful_system_call_result)
-
     expect(system_call).to receive(:call).with("npm", ["install"])
 
     subject.call(app: app, **kwargs)
 
     expect(fs.directory?(app)).to be(true)
-    expect(output).to include("Creating #{app}/")
+    # The opening line starts the output, with no blank line above it
+    expect(output).to start_with(
+      "Creating your new Hanami app in #{app}/\n" \
+      "\n" \
+      "Generating files\n" \
+      "  create  .gitignore\n"
+    )
+    # Later headings have a blank line above them
+    expect(output).to include("\n\nInstalling\n")
     expect(output).to include("  ✓ bundle install")
     expect(output).to include("  ✓ npm install")
     expect(output).to include("  ✓ hanami install")
@@ -167,7 +165,7 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
 
         - Set up the project with `bin/setup`
         - Run the server with `bin/dev`
-        - View the app at [http://localhost:2300](http://localhost:2300)
+        - Visit the app at [http://localhost:2300](http://localhost:2300)
         - Run the tests with `bundle exec rake`
 
         ## Useful links
@@ -446,7 +444,7 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
       tasks_keep = <<~EXPECTED
       EXPECTED
       expect(fs.read("lib/tasks/.keep")).to eq(tasks_keep)
-      expect(output).to include("create  lib/tasks/.keep")
+      expect(output).to include("create  lib/tasks/\n")
 
       # app/action.rb
       action = <<~EXPECTED
@@ -486,7 +484,7 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
       expect(fs.read("app/mailer.rb")).to eq(mailer)
       expect(output).to include("create  app/mailer.rb")
       expect(fs.read("app/mailers/.keep")).to eq("")
-      expect(output).to include("create  app/mailers/.keep")
+      expect(output).to include("create  app/mailers/\n")
 
       # app/view.rb
       view = <<~RUBY
@@ -609,11 +607,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
         .with("hanami install --head")
         .and_return(successful_system_call_result)
 
-      expect(bundler).to receive(:exec)
-        .with("check")
-        .at_least(1)
-        .and_return(successful_system_call_result)
-
       subject.call(app: app, **kwargs)
 
       expect(fs.directory?(app)).to be(true)
@@ -676,11 +669,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
 
         expect(bundler).to receive(:exec)
           .with("hanami install")
-          .and_return(successful_system_call_result)
-
-        expect(bundler).to receive(:exec)
-          .with("check")
-          .at_least(1)
           .and_return(successful_system_call_result)
 
         expect(system_call).to receive(:call).with("npm", ["install"])
@@ -749,11 +737,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
           .with("hanami install")
           .and_return(successful_system_call_result)
 
-        expect(bundler).to receive(:exec)
-          .with("check")
-          .at_least(1)
-          .and_return(successful_system_call_result)
-
         subject.call(app: app, **kwargs.merge(gem_source: "gem.coop"))
 
         expect(fs.directory?(app)).to be(true)
@@ -771,11 +754,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
 
         expect(bundler).to receive(:exec)
           .with("hanami install")
-          .and_return(successful_system_call_result)
-
-        expect(bundler).to receive(:exec)
-          .with("check")
-          .at_least(1)
           .and_return(successful_system_call_result)
 
         subject.call(app: app, **kwargs.merge(gem_source: "http://gem.local"))
@@ -798,17 +776,12 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
         .with("hanami install")
         .and_return(successful_system_call_result)
 
-      expect(bundler).to receive(:exec)
-        .with("check")
-        .at_least(1)
-        .and_return(successful_system_call_result)
-
       expect(system_call).to receive(:call).with("npm", ["install"])
 
       subject.call(app: app, **kwargs)
 
       expect(fs.directory?(app)).to be(true)
-      expect(output).to include("Creating #{app}/")
+      expect(output).to include("Creating your new Hanami app in #{app}/")
       expect(output).to include("  ✓ bundle install")
       expect(output).to include("  ✓ npm install")
       expect(output).to include("  ✓ hanami install")
@@ -860,7 +833,7 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
 
           - Set up the project with `bin/setup`
           - Run the server with `bin/dev`
-          - View the app at [http://localhost:2300](http://localhost:2300)
+          - Visit the app at [http://localhost:2300](http://localhost:2300)
           - Run the tests with `bundle exec rake`
 
           ## Useful links
@@ -1130,7 +1103,7 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
         tasks_keep = <<~EXPECTED
         EXPECTED
         expect(fs.read("lib/tasks/.keep")).to eq(tasks_keep)
-        expect(output).to include("create  lib/tasks/.keep")
+        expect(output).to include("create  lib/tasks/\n")
 
         # app/action.rb
         action = <<~EXPECTED
@@ -1150,7 +1123,7 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
         expect(fs.read("app/action.rb")).to eq(action)
         expect(output).to include("create  app/action.rb")
         expect(fs.read("app/actions/.keep")).to eq("")
-        expect(output).to include("create  app/actions/.keep")
+        expect(output).to include("create  app/actions/\n")
 
         # app/view.rb
         view = <<~RUBY
@@ -1256,7 +1229,7 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
         expect(fs.read("app/db/relation.rb")).to eq(relation)
         expect(output).to include("create  app/db/relation.rb")
         expect(fs.read("app/relations/.keep")).to eq("")
-        expect(output).to include("create  app/relations/.keep")
+        expect(output).to include("create  app/relations/\n")
 
         # app/db/repo.rb
         repo = <<~EXPECTED
@@ -1274,7 +1247,7 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
         expect(fs.read("app/db/repo.rb")).to eq(repo)
         expect(output).to include("create  app/db/repo.rb")
         expect(fs.read("app/repos/.keep")).to eq("")
-        expect(output).to include("create  app/repos/.keep")
+        expect(output).to include("create  app/repos/\n")
 
         # app/db/struct.rb
         struct = <<~EXPECTED
@@ -1292,7 +1265,7 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
         expect(fs.read("app/db/struct.rb")).to eq(struct)
         expect(output).to include("create  app/db/struct.rb")
         expect(fs.read("app/structs/.keep")).to eq("")
-        expect(output).to include("create  app/structs/.keep")
+        expect(output).to include("create  app/structs/\n")
 
         seeds = <<~EXPECTED
           # This seeds file should create the database records required to run the app.
@@ -1315,10 +1288,10 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
         expect(output).to include("create  config/db/seeds.rb")
 
         expect(fs.read("config/db/migrate/.keep")).to eq("")
-        expect(output).to include("create  config/db/migrate/.keep")
+        expect(output).to include("create  config/db/migrate/\n")
 
         expect(fs.read("db/.keep")).to eq("")
-        expect(output).to include("create  db/.keep")
+        expect(output).to include("create  db/\n")
 
         # lib/bookshelf/types.rb
         types = <<~EXPECTED
@@ -1353,11 +1326,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
 
       expect(bundler).to receive(:exec)
         .with("hanami install")
-        .and_return(successful_system_call_result)
-
-      expect(bundler).to receive(:exec)
-        .with("check")
-        .at_least(1)
         .and_return(successful_system_call_result)
 
       expect(system_call).to receive(:call).with("npm", ["install"])
@@ -1418,11 +1386,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
         .with("hanami install")
         .and_return(successful_system_call_result)
 
-      expect(bundler).to receive(:exec)
-        .with("check")
-        .at_least(1)
-        .and_return(successful_system_call_result)
-
       expect(system_call).not_to receive(:call).with("npm", ["install"])
 
       subject.call(app: app, **kwargs)
@@ -1479,11 +1442,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
         .with("hanami install")
         .and_return(successful_system_call_result)
 
-      expect(bundler).to receive(:exec)
-        .with("check")
-        .at_least(1)
-        .and_return(successful_system_call_result)
-
       expect(system_call).to receive(:call).with("npm", ["install"])
 
       subject.call(app: app, **kwargs)
@@ -1508,11 +1466,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
         .with("hanami install")
         .and_return(successful_system_call_result)
 
-      expect(bundler).to receive(:exec)
-        .with("check")
-        .at_least(1)
-        .and_return(successful_system_call_result)
-
       expect(system_call).to receive(:call).with("npm", ["install"])
 
       subject.call(app: app, **kwargs)
@@ -1535,11 +1488,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
       .with("hanami install")
       .and_return(successful_system_call_result)
 
-    expect(bundler).to receive(:exec)
-      .with("check")
-      .at_least(1)
-      .and_return(successful_system_call_result)
-
     subject.call(app: app)
 
     expect(fs.directory?(app)).to be(true)
@@ -1555,7 +1503,7 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
 
         - Set up the project with `bin/setup`
         - Run the server with `bin/dev`
-        - View the app at [http://localhost:2300](http://localhost:2300)
+        - Visit the app at [http://localhost:2300](http://localhost:2300)
         - Run the tests with `bundle exec rake`
 
         ## Useful links
@@ -1589,11 +1537,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
         .with("hanami install")
         .and_return(successful_system_call_result)
 
-      expect(bundler).to receive(:exec)
-        .with("check")
-        .at_least(1)
-        .and_return(successful_system_call_result)
-
       subject.call(app: "my_blog", name: "bookshelf")
 
       expect(fs.directory?("my_blog")).to be(true)
@@ -1625,30 +1568,36 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
     expect { subject.call(app: app) }.to raise_error(Hanami::CLI::PathAlreadyExistsError)
   end
 
-  it "calls bundle install if bundle check fails" do
+  it "leaves installing the gems that plugins add to `hanami install`" do
     expect(bundler).to receive(:install!)
-      .at_least(1)
+      .once
       .and_return(true)
 
+    # `hanami install` runs its own `bundle install` after plugins add their gems, so there is no
+    # need for another one here
     expect(bundler).to receive(:exec)
       .with("hanami install")
-      .at_least(1)
-      .and_return(successful_system_call_result)
-
-    expect(bundler).to receive(:exec)
-      .with("check")
-      .at_least(1)
-      .and_return(
-        instance_double(Hanami::CLI::SystemCall::Result, successful?: false)
-      )
-
-    expect(bundler).to receive(:exec)
-      .with("install")
       .once
       .and_return(successful_system_call_result)
 
-    app_name = "no_gems_installed"
-    subject.call(app: app_name)
+    expect(bundler).to_not receive(:install)
+
+    subject.call(app: app)
+
+    expect(output).to include("  ✓ hanami install")
+  end
+
+  it "stops with the output of a failed hanami install below its step" do
+    expect(bundler).to receive(:install!).and_return(true)
+
+    expect(bundler).to receive(:exec)
+      .with("hanami install")
+      .and_return(Hanami::CLI::SystemCall::Result.new(exit_code: 1, stdout: "", stderr: "install broke\n"))
+
+    expect { subject.call(app: app) }
+      .to raise_error(Hanami::CLI::HanamiInstallError, "`hanami install` failed")
+
+    expect(output).to include("  ✗ hanami install\n    install broke")
   end
 
   describe "--database" do
@@ -1660,18 +1609,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
       allow(bundler).to receive(:exec)
         .with("hanami install")
         .at_least(1)
-        .and_return(successful_system_call_result)
-
-      allow(bundler).to receive(:exec)
-        .with("check")
-        .at_least(1)
-        .and_return(
-          instance_double(Hanami::CLI::SystemCall::Result, successful?: false)
-        )
-
-      allow(bundler).to receive(:exec)
-        .with("install")
-        .once
         .and_return(successful_system_call_result)
     end
 
@@ -1853,18 +1790,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
         .with("hanami install")
         .at_least(1)
         .and_return(successful_system_call_result)
-
-      allow(bundler).to receive(:exec)
-        .with("check")
-        .at_least(1)
-        .and_return(
-          instance_double(Hanami::CLI::SystemCall::Result, successful?: false)
-        )
-
-      allow(bundler).to receive(:exec)
-        .with("install")
-        .once
-        .and_return(successful_system_call_result)
     end
 
     it "generates app with erb template engine by default" do
@@ -1924,18 +1849,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
         .with("hanami install")
         .at_least(1)
         .and_return(successful_system_call_result)
-
-      allow(bundler).to receive(:exec)
-        .with("check")
-        .at_least(1)
-        .and_return(
-          instance_double(Hanami::CLI::SystemCall::Result, successful?: false)
-        )
-
-      allow(bundler).to receive(:exec)
-        .with("install")
-        .once
-        .and_return(successful_system_call_result)
     end
 
     it "defaults to rspec" do
@@ -1974,11 +1887,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
       .with("hanami install")
       .and_return(successful_system_call_result)
 
-    expect(bundler).to receive(:exec)
-      .with("check")
-      .at_least(1)
-      .and_return(successful_system_call_result)
-
     expect(bundler).to receive(:bundle)
       .with("binstubs hanami-cli rake")
       .and_return(successful_system_call_result)
@@ -1989,7 +1897,7 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
     expect(output).to include("  ✓ bundle binstubs hanami-cli rake")
   end
 
-  it "prints the output of a failed npm install, and continues" do
+  it "prints the output of a failed npm install, continues, then ends with a warning and exits with 1" do
     expect(bundler).to receive(:install!)
       .and_return(true)
 
@@ -1997,18 +1905,67 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
       .with("hanami install")
       .and_return(successful_system_call_result)
 
-    expect(bundler).to receive(:exec)
-      .with("check")
-      .at_least(1)
-      .and_return(successful_system_call_result)
-
     expect(system_call).to receive(:call).with("npm", ["install"])
       .and_return(Hanami::CLI::SystemCall::Result.new(exit_code: 1, stdout: "", stderr: "npm broke\n"))
 
-    subject.call(app: app, **kwargs)
+    exit_code = catch(:exit) { subject.call(app: app, **kwargs) }
 
+    expect(exit_code).to eq 1
     expect(output).to include("  ✗ npm install\n    npm broke\n")
     expect(output).to include("  ✓ hanami install")
+    expect(output).to include("  ✓ git init")
+    expect(output).to include(
+      "⚠️ Your new Hanami app is created, but some steps failed. Review the errors above.\n" \
+      "\n" \
+      "Start your app\n" \
+      "  $ cd #{app}\n" \
+      "  $ bin/setup\n" \
+      "  $ bin/dev\n"
+    )
+    expect(output).to_not include("ready")
+  end
+
+  it "ends with a warning and exits with 1 when git init fails" do
+    allow(bundler).to receive(:install!).and_return(true)
+    allow(bundler).to receive(:exec).and_return(successful_system_call_result)
+
+    expect(system_call).to receive(:call).with("git", ["init"])
+      .and_return(Hanami::CLI::SystemCall::Result.new(exit_code: 1, stdout: "", stderr: "git broke\n"))
+
+    exit_code = catch(:exit) { subject.call(app: app, **kwargs) }
+
+    expect(exit_code).to eq 1
+    expect(output).to include("  ✗ git init\n    git broke\n")
+    expect(output).to include("some steps failed")
+  end
+
+  it "ends with the ready summary and does not exit when every step succeeds" do
+    allow(bundler).to receive(:install!).and_return(true)
+    allow(bundler).to receive(:exec).and_return(successful_system_call_result)
+
+    expect { subject.call(app: app, **kwargs) }.to_not throw_symbol
+
+    # The title has no time after it
+    expect(output).to include("🌸 Your new Hanami app is ready!\n")
+    expect(output).to end_with(
+      "Visit your app at http://localhost:2300\n" \
+      "\n" \
+      "Learn more and say hi at https://hanakai.org"
+    )
+    expect(output).to_not include("some steps failed")
+  end
+
+  it "prints the output of a failed bundle install below its step, and stops" do
+    expect(bundler).to receive(:install)
+      .and_return(Hanami::CLI::SystemCall::Result.new(exit_code: 1, stdout: "", stderr: "Could not find gem 'nope'.\n"))
+
+    expect(bundler).to_not receive(:exec)
+
+    expect { subject.call(app: app, **kwargs) }
+      .to raise_error(Hanami::CLI::BundleInstallError, "`bundle install` failed")
+
+    expect(output).to include("  ✗ bundle install\n    Could not find gem 'nope'.")
+    expect(output).to_not include("ready")
   end
 
   it "initializes a git repository" do
@@ -2017,11 +1974,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
 
     expect(bundler).to receive(:exec)
       .with("hanami install")
-      .and_return(successful_system_call_result)
-
-    expect(bundler).to receive(:exec)
-      .with("check")
-      .at_least(1)
       .and_return(successful_system_call_result)
 
     expect(system_call).to receive(:call).with("npm", ["install"])
@@ -2037,6 +1989,26 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
     expect(output).to include("  ✓ git init")
   end
 
+  it "prints the install commands in the next steps, when skipping install" do
+    expect(bundler).to_not receive(:install!)
+    expect(bundler).to_not receive(:exec)
+    expect(system_call).to_not receive(:call)
+
+    subject.call(app: "my_blog", name: "bookshelf", skip_install: true)
+
+    expect(output).to_not include("Installing")
+    expect(output).to include(
+      "🌸 Your new Hanami app is ready to install!\n" \
+      "\n" \
+      "Start your app\n" \
+      "  $ cd my_blog\n" \
+      "  $ bundle install\n" \
+      "  $ bundle exec hanami install\n" \
+      "  $ bin/setup\n" \
+      "  $ bin/dev\n"
+    )
+  end
+
   context "without git" do
     let(:skip_git) { true }
 
@@ -2046,11 +2018,6 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
 
       expect(bundler).to receive(:exec)
         .with("hanami install")
-        .and_return(successful_system_call_result)
-
-      expect(bundler).to receive(:exec)
-        .with("check")
-        .at_least(1)
         .and_return(successful_system_call_result)
 
       expect(system_call).to receive(:call).with("npm", ["install"])
