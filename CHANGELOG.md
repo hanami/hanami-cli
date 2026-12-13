@@ -13,6 +13,7 @@ and this project adheres to [Break Versioning](https://www.taoensso.com/break-ve
 
 - In the generated new app `Gemfile`, require dry-validation `~> 1.12`. This version is needed for Hanami i18n support in Dry Validation contracts. (@timriley)
 - `reload` in `hanami console` checks the app's `config.reloading.enabled`, which replaces `config.code_reloading` in hanami. (@timriley in #487)
+- `hanami server` (and so `hanami dev`) now listens on localhost only in development, so the dev server isn't reachable from other machines on your network. Set `HANAMI_HOST` or pass `--host` to listen on another address, such as `0.0.0.0` inside a container. In other environments, the host is left to Puma's default, as before. (@parndt and @timriley in #479)
 
 ### Deprecated
 
