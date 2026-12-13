@@ -25,18 +25,14 @@ module Hanami
         #
         # Run `bundle exec hanami server -h` to see all the supported options.
         #
-        # @since 2.0.0
         # @api private
         class Server < Command
-          # @api private
           DEFAULT_CONFIG_PATH = "config.ru"
           private_constant :DEFAULT_CONFIG_PATH
 
-          # @api private
           HOST_ENV_VAR = "HANAMI_HOST"
           private_constant :HOST_ENV_VAR
 
-          # @api private
           DEVELOPMENT_HOST = "localhost"
           private_constant :DEVELOPMENT_HOST
 
@@ -50,14 +46,10 @@ module Hanami
           option :debug, default: false, required: false, desc: "Turn on/off debug output", type: :flag
           option :warn, default: false, required: false, desc: "Turn on/off warnings", type: :flag
 
-          # @since 2.0.0
-          # @api private
           def initialize(server: Hanami::CLI::Server.new)
             @server = server
           end
 
-          # @since 2.0.0
-          # @api private
           def call(port: Hanami::Port::DEFAULT, host: nil, **kwargs)
             server.call(port: Hanami::Port[port], host: host || default_host, **kwargs)
           end
