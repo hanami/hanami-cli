@@ -46,7 +46,7 @@ module Hanami
 
           option :skip_install, type: :flag, required: false,
             default: SKIP_INSTALL_DEFAULT,
-            desc: "Skip app installation (Bundler, third-party Hanami plugins)"
+            desc: "Skip app installation (gems, npm packages, Hanami plugins, binstubs, git init)"
 
           option :skip_assets, type: :flag, required: false,
             default: SKIP_ASSETS_DEFAULT,
@@ -163,7 +163,7 @@ module Hanami
             end
 
             if skip_install || installed_cleanly
-              print_next_steps(directory, installed: !skip_install)
+              print_next_steps(directory, installed: !skip_install, skip_git:)
             else
               print_next_steps_after_failure(directory)
               throw :exit, 1
@@ -194,6 +194,9 @@ module Hanami
           #
           # A failed `bundle install` or `hanami install` raises an error, since nothing after it can
           # work. The other steps can fail without stopping the steps after them.
+          #
+          # When you change these steps, also change the commands for `--skip-install` in
+          # {#print_next_steps}.
           #
           # @return [Boolean] whether every step succeeded
           def install(head:, skip_assets:, skip_git:)
@@ -233,15 +236,19 @@ module Hanami
           # in the app's README.
           #
           # When the app is not `installed` (with `--skip-install`), the commands begin with the
-          # install steps that we skipped.
+          # install steps that we skipped. Keep these in sync with the steps in {#install}. We leave
+          # out `npm install`, since `bin/setup` runs it.
           #
           # This leaves out the total time taken, so nothing distracts from the title. Each install
           # step shows its own time.
-          def print_next_steps(directory, installed:)
+          def print_next_steps(directory, installed:, skip_git:)
             title = installed ? "🌸 Your new Hanami app is ready!" : "🌸 Your new Hanami app is ready to install!"
 
             commands = ["cd #{directory}"]
-            commands += ["bundle install", "bundle exec hanami install"] unless installed
+            unless installed
+              commands += ["bundle install", "bundle exec hanami install", "bundle binstubs hanami-cli rake"]
+              commands << "git init" unless skip_git
+            end
             commands += ["bin/setup", "bin/dev"]
 
             puts
