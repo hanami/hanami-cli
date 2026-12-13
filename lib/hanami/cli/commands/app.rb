@@ -13,7 +13,7 @@ module Hanami
         def self.extended(base) # rubocop:disable Metrics/AbcSize
           base.module_eval do
             register "version", Commands::App::Version, aliases: ["v", "-v", "--version"]
-            register "install", Commands::App::Install
+            register "install", Commands::App::Install, hidden: true # Only intended to run via `hanami new`
             register "dev", Commands::App::Dev
             register "console", Commands::App::Console, aliases: ["c"]
             register "server", Commands::App::Server, aliases: ["s"]

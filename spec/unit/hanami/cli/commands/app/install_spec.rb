@@ -19,4 +19,21 @@ RSpec.describe Hanami::CLI::Commands::App::Install do
       expect(stdout.read.chomp).to eq("")
     end
   end
+
+  describe "registration" do
+    let(:registry) do
+      Module.new do
+        extend Dry::CLI::Registry
+        extend Hanami::CLI::Commands::App
+      end
+    end
+
+    it "is registered, but hidden from the help output" do
+      expect(registry.get(["install"]).command).to eq(described_class)
+
+      usage = Dry::CLI::Usage.call(registry.get([]))
+      expect(usage).to include("server")
+      expect(usage).not_to include("install")
+    end
+  end
 end

@@ -2000,9 +2000,21 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
       "  $ cd my_blog\n" \
       "  $ bundle install\n" \
       "  $ bundle exec hanami install\n" \
+      "  $ bundle binstubs hanami-cli rake\n" \
+      "  $ git init\n" \
       "  $ bin/setup\n" \
       "  $ bin/dev\n"
     )
+  end
+
+  it "leaves out git init from the next steps, when skipping install and git" do
+    subject.call(app: "my_blog", name: "bookshelf", skip_install: true, skip_git: true)
+
+    expect(output).to include(
+      "  $ bundle binstubs hanami-cli rake\n" \
+      "  $ bin/setup\n"
+    )
+    expect(output).to_not include("git init")
   end
 
   context "without git" do

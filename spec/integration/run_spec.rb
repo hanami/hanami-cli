@@ -16,10 +16,13 @@ RSpec.describe "bin/hanami", :app do
     let(:args) { [] }
 
     it "prints out usage" do
-      expect(stdout).to include("install")
       expect(stdout).to include("console")
       expect(stdout).to include("generate")
       # expect(stdout).to include("db [SUBCOMMAND]")
+    end
+
+    it "does not list hidden commands" do
+      expect(stdout).not_to include("hanami install")
     end
   end
 
