@@ -4,11 +4,23 @@ module Hanami
   module CLI
     # This is a `Dry::CLI::ExitError`, so the CLI prints its message to stderr and exits with 1.
     #
+    # The CLI prints the message after a styled `Error:` label, like dry-cli's own input errors.
+    # {#message} stays plain, without the label.
+    #
     # @since 0.1.0
     # @api public
     class Error < Dry::CLI::ExitError
       def initialize(message = self.class.name, exit_code: 1)
         super
+      end
+
+      # Returns the message as the CLI prints it to stderr, after a styled `Error:` label.
+      #
+      # @return [Dry::CLI::Style::Text]
+      #
+      # @api public
+      def styled_message
+        Styles::FAILURE["Error:"] + " " + super
       end
     end
 
@@ -82,10 +94,8 @@ module Hanami
 
     # Raised when a file to be generated already exists.
     #
-    # This is a `Dry::CLI::ExitError`, so the CLI prints its message to stderr and exits with 1.
-    #
     # @api public
-    class FileAlreadyExistsError < Dry::CLI::ExitError
+    class FileAlreadyExistsError < Error
       ERROR_MESSAGE = <<~ERROR.chomp
         The file `%{file_path}` could not be generated because it already exists.
       ERROR
