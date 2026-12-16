@@ -29,7 +29,7 @@ RSpec.describe "file conflict handling", :app do
       Dry::CLI.new(cmd).call(arguments: ["users.new"], stdout:, stderr:, exit: ->(code) { exit_code = code })
 
       expect(exit_code).to eq 1
-      expect(stderr.string.chomp).to eq Hanami::CLI::FileAlreadyExistsError::ERROR_MESSAGE % {file_path:}
+      expect(stderr.string.chomp).to eq "Error: #{Hanami::CLI::FileAlreadyExistsError::ERROR_MESSAGE % {file_path:}}"
     end
   end
 end
