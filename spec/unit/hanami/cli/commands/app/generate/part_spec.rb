@@ -179,6 +179,21 @@ RSpec.describe Hanami::CLI::Commands::App::Generate::Part, :app do
       end
     end
 
+    context "with app base part but without slice base part" do
+      it "generates slice base part and the part, leaving app base part unchanged" do
+        within_application_directory do
+          fs.mkdir("slices/main")
+          fs.write("app/views/part.rb", "existing content")
+
+          subject.call(name: "user", slice: "main")
+
+          expect(fs.read("app/views/part.rb")).to eq("existing content")
+          expect(fs.exist?("slices/main/views/part.rb")).to be true
+          expect(fs.exist?("slices/main/views/parts/user.rb")).to be true
+        end
+      end
+    end
+
     context "with base part" do
       it "generates the part" do
         within_application_directory do
@@ -199,6 +214,8 @@ RSpec.describe Hanami::CLI::Commands::App::Generate::Part, :app do
           fs.write("slices/main/views/part.rb", base_part)
 
           subject.call(name: "user", slice: "main")
+
+          expect(fs.exist?("app/views/part.rb")).to be true
 
           # part
           part = <<~EXPECTED
