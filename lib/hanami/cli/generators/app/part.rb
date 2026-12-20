@@ -21,7 +21,7 @@ module Hanami
           # @since 2.1.0
           # @api private
           def call(key:, namespace:, base_path:, force: false, **)
-            create_app_base_part_if_missing(key:, namespace:, base_path:)
+            create_app_base_part_if_missing
             create_slice_part_if_missing(key:, namespace:, base_path:) unless namespace == Hanami.app.namespace
             create_generated_part(key:, namespace:, base_path:, force:)
           end
@@ -32,8 +32,8 @@ module Hanami
           # @api private
           attr_reader :fs, :inflector, :stdout
 
-          def create_app_base_part_if_missing(key:, namespace:, base_path:)
-            return if fs.exist?(fs.join(base_path, "views", "part.rb"))
+          def create_app_base_part_if_missing
+            return if fs.exist?(fs.join(APP_DIR, "views", "part.rb"))
 
             RubyClassFile.new(
               fs: fs,
