@@ -89,7 +89,9 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
     expect(fs.exist?("example-project/lib/example_project/types.rb")).to be(true)
     expect(output).to include("Creating your new Hanami app in example-project/")
     expect(output).to include("$ cd example-project\n")
+  end
 
+  it "underscores each hyphen-separated part of the app directory" do
     subject.call(app: "Hanami-Team", skip_install: true)
 
     expect(fs.directory?("hanami-team")).to be(true)
@@ -97,7 +99,7 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
   end
 
   it "drops leading and trailing non-alphanumeric characters from the app name" do
-    %w[foo- -foo _foo_ foo/ .foo].each do |app|
+    %w[foo- -foo _foo_ foo/ .foo --foo foo__ -_.foo/-].each do |app|
       subject.call(app:, skip_install: true)
 
       expect(fs.directory?("foo")).to be(true)
@@ -105,6 +107,18 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
       expect(fs.exist?("foo/lib/foo/types.rb")).to be(true)
 
       fs.delete_directory("foo")
+    end
+  end
+
+  it "collapses repeated non-alphanumeric characters in the app name" do
+    {"foo--bar" => "foo-bar", "foo__bar" => "foo_bar", "foo-_bar" => "foo-bar"}.each do |app, directory|
+      subject.call(app:, skip_install: true)
+
+      expect(fs.directory?(directory)).to be(true)
+      expect(fs.read("#{directory}/config/app.rb")).to include("module FooBar")
+      expect(fs.exist?("#{directory}/lib/foo_bar/types.rb")).to be(true)
+
+      fs.delete_directory(directory)
     end
   end
 

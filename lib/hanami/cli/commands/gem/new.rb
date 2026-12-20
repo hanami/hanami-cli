@@ -129,12 +129,15 @@ module Hanami
             test: TEST_FRAMEWORK_DEFAULT
           )
             # Remove non-alphanumeric characters from either end of the given name, so that "foo-",
-            # "_foo" and "foo/" all create a "foo" app, to give us a workable app namespace.
+            # "_foo" and "foo/" all create a "foo" app, to give us a workable app namespace. Collapse
+            # repeated non-alphanumeric characters within the name, so "foo--bar" creates "foo-bar".
             given_app = app
-            app = app.gsub(/\A[^[:alnum:]]+|[^[:alnum:]]+\z/, "")
+            app = app
+              .gsub(/\A[^[:alnum:]]+|[^[:alnum:]]+\z/, "")
+              .gsub(/[^[:alnum:]]{2,}/) { _1[0] }
             raise ForbiddenAppNameError.new(given_app) if app.empty?
 
-            directory = app.split("-").map { inflector.underscore(_1) }.join("-")
+            directory = app.gsub(/[^-]+/) { inflector.underscore(_1) }
             app = inflector.underscore(name || app)
 
             raise PathAlreadyExistsError.new(directory) if fs.exist?(directory)
