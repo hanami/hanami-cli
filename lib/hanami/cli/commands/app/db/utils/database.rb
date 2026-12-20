@@ -23,6 +23,8 @@ module Hanami
                 end
               end
 
+              DEFAULT_MIGRATIONS_TABLE = :schema_migrations
+
               DATABASE_CLASS_RESOLVER = {
                 sqlite: -> {
                   require_relative("sqlite")
@@ -149,7 +151,7 @@ module Hanami
                   slice.prepare :db
 
                   require "rom/sql"
-                  ROM::SQL::Migration::Migrator.new(connection, path: migrations_path, **migrator_options)
+                  ROM::SQL::Migration::Migrator.new(connection, path: migrations_path)
                 end
               end
 
@@ -209,7 +211,7 @@ module Hanami
                 return unless migrations_dir?
                 return if applied_migrations.empty?
 
-                sql = +"INSERT INTO schema_migrations (filename) VALUES\n"
+                sql = +"INSERT INTO #{migrations_table_sql} (filename) VALUES\n"
                 sql << applied_migrations.map { |v| "('#{v}')" }.join(",\n")
                 sql << ";"
                 sql
@@ -234,15 +236,19 @@ module Hanami
               end
 
               def migrator_options
-                {table: custom_migrations_table}.compact
+                {table: migrations_table}
               end
 
-              def custom_migrations_table
-                slice.config.db.migrations_table
-              rescue NoMethodError
-                # Backwards-compatibility, so that we don't cause an error in
-                # versions of the hanami gem that don't yet have the migrations_table setting
-                nil
+              def migrations_table
+                slice.container.providers[:db].source.migrations_tables.fetch(gateway_name)
+              end
+
+              # Leave the default table unquoted, so existing structure dumps do not change.
+              def migrations_table_sql
+                table = migrations_table
+                return table.to_s if table == DEFAULT_MIGRATIONS_TABLE
+
+                connection.dataset.quote_schema_table(table)
               end
             end
           end
