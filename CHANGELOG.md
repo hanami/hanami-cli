@@ -65,6 +65,7 @@ and this project adheres to [Break Versioning](https://www.taoensso.com/break-ve
 
 ### Fixed
 
+- `hanami new` now takes the Hanami gem versions for the generated `Gemfile` and `package.json` from the running hanami-cli, instead of from the installed hanami gem. Previously, when these versions differed (such as after updating hanami-cli alone), `hanami new` wrote the new version's templates alongside an older version's gems, and the app could fail to start. (@timriley in #496)
 - Generate apps that work on JRuby when `hanami new` runs on JRuby. The Gemfile uses the JDBC driver gem (`jdbc-sqlite3`, `jdbc-postgres` or `jdbc-mysql`) in place of the C extension gem, `.env` sets a `jdbc:` `DATABASE_URL`, and `config/puma.rb` leaves out the cluster mode settings, since JRuby can't fork workers. Previously the generated app failed at `bundle install`. (@timriley in #483)
 - Quote database and structure file paths for SQLite, PostgreSQL, and MySQL so app paths can contain spaces and other fun shell stuff. (@JackBracken in #454)
 - `hanami db structure dump` no longer writes an invalid `INSERT INTO schema_migrations` statement when no migrations have been applied, such as in a new app with an empty `config/db/migrate/` directory. (@katafrakt in #486)
