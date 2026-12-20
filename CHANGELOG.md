@@ -19,6 +19,7 @@ and this project adheres to [Break Versioning](https://www.taoensso.com/break-ve
 - Add `generate repository` as an alias for `generate repo`. (@sandbergja in #456)
 - Add `reload!` in `hanami console`, as an alias for `reload`. (@afomera in #444)
 - Respect the `HANAMI_APP_PATH` env var when detecting whether the CLI is running inside an app. (@sandbergja in #477)
+- Use each gateway's configured migrations table in the `hanami db` commands (via `migrations_table` on the SQL adapter in a user's `config/providers/db.rb`). (@sandbergja and @timriley in #433)
 
 ### Changed
 

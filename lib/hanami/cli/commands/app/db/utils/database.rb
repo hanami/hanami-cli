@@ -23,6 +23,8 @@ module Hanami
                 end
               end
 
+              DEFAULT_MIGRATIONS_TABLE = :schema_migrations
+
               DATABASE_CLASS_RESOLVER = {
                 sqlite: -> {
                   require_relative("sqlite")
@@ -140,7 +142,7 @@ module Hanami
               def run_migrations(**options)
                 require "rom/sql"
                 ROM::SQL.with_gateway(gateway) do
-                  migrator.run(options)
+                  migrator.run(options.merge(migrator_options))
                 end
               end
 
@@ -162,7 +164,7 @@ module Hanami
 
                   require "rom/sql"
                   ROM::SQL.with_gateway(gateway) do
-                    Sequel::TimestampMigrator.new(migrator.connection, migrations_path, {})
+                    Sequel::TimestampMigrator.new(migrator.connection, migrations_path, migrator_options)
                   end
                 end
               end
@@ -209,7 +211,7 @@ module Hanami
                 return unless migrations_dir?
                 return if applied_migrations.empty?
 
-                sql = +"INSERT INTO schema_migrations (filename) VALUES\n"
+                sql = +"INSERT INTO #{migrations_table_sql} (filename) VALUES\n"
                 sql << applied_migrations.map { |v| "('#{v}')" }.join(",\n")
                 sql << ";"
                 sql
@@ -231,6 +233,22 @@ module Hanami
 
               def post_process_dump(sql)
                 sql
+              end
+
+              def migrator_options
+                {table: migrations_table}
+              end
+
+              def migrations_table
+                slice.container.providers[:db].source.migrations_tables.fetch(gateway_name)
+              end
+
+              # Leave the default table unquoted, so existing structure dumps do not change.
+              def migrations_table_sql
+                table = migrations_table
+                return table.to_s if table == DEFAULT_MIGRATIONS_TABLE
+
+                connection.dataset.quote_schema_table(table)
               end
             end
           end
