@@ -96,8 +96,31 @@ RSpec.describe Hanami::CLI::Commands::Gem::New do
     expect(fs.read("hanami-team/config/app.rb")).to include("module HanamiTeam")
   end
 
+  it "drops leading and trailing non-alphanumeric characters from the app name" do
+    %w[foo- -foo _foo_ foo/ .foo].each do |app|
+      subject.call(app:, skip_install: true)
+
+      expect(fs.directory?("foo")).to be(true)
+      expect(fs.read("foo/config/app.rb")).to include("module Foo")
+      expect(fs.exist?("foo/lib/foo/types.rb")).to be(true)
+
+      fs.delete_directory("foo")
+    end
+  end
+
   it "forbids certain confusing app names" do
     %w[app slice].each do |forbidden_name|
+      expect {
+        subject.call(app: forbidden_name)
+      }.to raise_error(
+        Hanami::CLI::ForbiddenAppNameError,
+        "Cannot create new Hanami app with the name: `#{forbidden_name}'"
+      )
+    end
+  end
+
+  it "forbids app names with no alphanumeric characters" do
+    %w[- ___ .].each do |forbidden_name|
       expect {
         subject.call(app: forbidden_name)
       }.to raise_error(

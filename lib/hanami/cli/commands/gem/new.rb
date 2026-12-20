@@ -128,6 +128,12 @@ module Hanami
             template_engine: TEMPLATE_ENGINE_DEFAULT,
             test: TEST_FRAMEWORK_DEFAULT
           )
+            # Remove non-alphanumeric characters from either end of the given name, so that "foo-",
+            # "_foo" and "foo/" all create a "foo" app, to give us a workable app namespace.
+            given_app = app
+            app = app.gsub(/\A[^[:alnum:]]+|[^[:alnum:]]+\z/, "")
+            raise ForbiddenAppNameError.new(given_app) if app.empty?
+
             directory = app.split("-").map { inflector.underscore(_1) }.join("-")
             app = inflector.underscore(name || app)
 
