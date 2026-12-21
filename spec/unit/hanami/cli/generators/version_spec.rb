@@ -2,22 +2,11 @@
 
 RSpec.describe Hanami::CLI::Generators::Version do
   describe ".version" do
-    context "when Hanami::VERSION is defined" do
-      it "returns Hanami::VERSION" do
-        stub_const("Hanami::VERSION", "2.0.0")
-        expect(described_class.version).to eq("2.0.0")
-      end
-    end
+    it "returns Hanami::CLI::VERSION, even when the hanami gem has another version" do
+      stub_const("Hanami::VERSION", "3.0.3")
+      stub_const("Hanami::CLI::VERSION", "3.1.0.rc1")
 
-    context "when Hanami::VERSION is NOT defined" do
-      before do
-        allow(Hanami).to receive(:const_defined?).with(:VERSION).and_return(false)
-      end
-
-      xit "returns Hanami::CLI::VERSION" do
-        stub_const("Hanami::CLI::VERSION", "2.0.1")
-        expect(described_class.version).to eq("2.0.1")
-      end
+      expect(described_class.version).to eq("3.1.0.rc1")
     end
   end
 

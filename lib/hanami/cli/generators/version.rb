@@ -5,9 +5,11 @@ module Hanami
     module Generators
       # @api private
       module Version
+        # Returns the version of the running CLI.
+        #
+        # We use this rather than `Hanami::VERSION`, since the installed hanami gem may be a
+        # different version. The generated Gemfile must match the CLI's own templates.
         def self.version
-          return Hanami::VERSION if Hanami.const_defined?(:VERSION)
-
           Hanami::CLI::VERSION
         end
 
@@ -35,7 +37,7 @@ module Hanami
         end
 
         # @example
-        #   Hanami::VERSION # => 2.3.1
+        #   Hanami::CLI::VERSION # => 2.3.1
         #   Hanami::CLI::Generators::Version.stable_version # => "2.3.0"
         def self.stable_version
           major_minor = version.scan(/\A\d{1,2}\.\d{1,2}/).first
@@ -43,7 +45,7 @@ module Hanami
         end
 
         # @example
-        #   Hanami::VERSION # => 2.0.0.alpha8.1
+        #   Hanami::CLI::VERSION # => 2.0.0.alpha8.1
         #   Hanami::CLI::Generators::Version.prerelease_version # => "2.0.0.alpha"
         def self.prerelease_version
           version.sub(/[[[:digit:]].]*\Z/, "")
