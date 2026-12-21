@@ -34,6 +34,7 @@ and this project adheres to [Break Versioning](https://www.taoensso.com/break-ve
 - Print clear errors from `hanami db` commands for unsupported database URL schemes and for database URLs that cannot be parsed, rather than raising a `RuntimeError` or `URI::InvalidURIError`. Neither error includes the URL, since it may contain credentials. (@parndt in #463, #473)
 - `hanami routes` passes the app router's `#routes` directly to a formatter, instead of using the `Hanami::Router::Inspector` removed in hanami-router 3.1. (@timriley in #466)
 - `hanami assets compile` and `hanami assets watch` run each slice's assets command in a thread instead of a forked process. This allows asset compilation on JRuby. (@katafrakt in #404)
+- Depend on the ostruct gem, so that `hanami server` works on Ruby 4.0 with Rack 2. This dependency will be removed when Hanami drops Rack 2 support. (@timriley in #497)
 - Use Dry CLI 2.0. (@timriley in #447)
 - **Breaking:** Commands now use the I/O streams given by Dry CLI 2.0's `Dry::CLI::Command`, and take `stdout:`, `stderr:` and `stdin:` in place of `out:` and `err:`. (@timriley in #447)
 

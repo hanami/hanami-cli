@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
-begin
-  require "rackup"
-rescue LoadError
-  # Rack 2 doesn't have rackup gem, use Rack::Server instead
-end
+require "rackup"
+
+# On Rack 2, rackup resolves to 1.0.x, an empty gem with no Rackup::Server. Use Rack::Server
+# instead, which needs rack to be loaded.
+#
+# Rack 2's Rack::Server also requires ostruct (via Rack::ShowExceptions), which is why hanami-cli
+# depends on the ostruct gem. Remove that dependency (see repo-sync.yml) along with Rack 2 support.
+require "rack" unless defined?(Rackup::Server)
 
 module Hanami
   module CLI

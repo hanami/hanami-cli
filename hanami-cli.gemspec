@@ -38,5 +38,6 @@ Gem::Specification.new do |spec|
   spec.add_runtime_dependency "rake", "~> 13.0"
   spec.add_runtime_dependency "zeitwerk", "~> 2.6"
   spec.add_runtime_dependency "rackup"
+  spec.add_runtime_dependency "ostruct"
 end
 
