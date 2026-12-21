@@ -20,3 +20,7 @@ gemspec:
     - ["rake", "~> 13.0"]
     - ["zeitwerk", "~> 2.6"]
     - ["rackup"]
+    # Only needed on Rack 2, where Rack::Server loads Rack::ShowExceptions, which requires ostruct.
+    # From Ruby 4.0, ostruct is not a default gem. Remove this when Rack 2 support is dropped
+    # (planned for Hanami 3.2).
+    - ["ostruct"]
