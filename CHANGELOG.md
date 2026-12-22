@@ -11,6 +11,8 @@ and this project adheres to [Break Versioning](https://www.taoensso.com/break-ve
 
 ### Changed
 
+- `hanami server` honors binds in Puma's configuration unless given `--host` or `--port`. A bare `port` still defaults to localhost in development. Explicit binds such as `0.0.0.0` can make the development server accessible on other machines.
+
 ### Deprecated
 
 ### Removed

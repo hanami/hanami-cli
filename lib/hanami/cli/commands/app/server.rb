@@ -17,11 +17,13 @@ module Hanami
         #
         # The server is just a thin wrapper on top of Rack::Server.
         #
-        # The port is always passed to the rack server, from `--port`, then `HANAMI_PORT`, then the
-        # default port. Because of this, Puma ignores the binds in `config/puma.rb`.
+        # The port comes from `--port`, then `HANAMI_PORT`, then the default port.
         #
         # The host comes from `--host`, then `HANAMI_HOST`, then `localhost` in development. In other
         # environments, the host is not passed, and the rack handler uses its own default.
+        #
+        # Puma uses its configured binds unless given `--host` or `--port`. A bare `port`
+        # directive still uses the Hanami host. With no binds, both Hanami defaults apply.
         #
         # Run `bundle exec hanami server -h` to see all the supported options.
         #
@@ -40,11 +42,28 @@ module Hanami
 
           option :host, default: nil, required: false,
             desc: "The host address to bind to (default: $HANAMI_HOST, or localhost in development)"
-          option :port, default: Hanami::Port::DEFAULT, required: false,
-            desc: "The port to run the server on (falls back to the rack handler)"
+          option :port, required: false,
+            desc: "The port to run the server on (default: $HANAMI_PORT or #{Hanami::Port::DEFAULT})"
           option :config, default: DEFAULT_CONFIG_PATH, required: false, desc: "Rack configuration file"
           option :debug, default: false, required: false, desc: "Turn on/off debug output", type: :flag
           option :warn, default: false, required: false, desc: "Turn on/off warnings", type: :flag
+
+          # Capture explicit options before either this command or hanami-reloader's
+          # override fills in the host and port. Even `--port=2300` is an override.
+          module BindOptions
+            def call(**options)
+              if options[:port]
+                # Hanami::Port otherwise treats 2300 as an omitted port and prefers the environment.
+                ENV[Hanami::Port::ENV_VAR] = Integer(options[:port]).to_s
+              end
+
+              super(**options, default_bind: !options[:host] && !options[:port])
+            end
+          end
+
+          def self.new(...)
+            super.extend(BindOptions)
+          end
 
           def initialize(server: Hanami::CLI::Server.new)
             @server = server
