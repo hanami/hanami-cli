@@ -236,7 +236,17 @@ module Hanami
               end
 
               def migrator_options
-                {table: migrations_table}
+                table = migrations_table
+
+                # Pass the table to Sequel only when the app configures a custom one.
+                #
+                # With no table given, Sequel picks the default table for the kind of migrations in
+                # the directory. Integer migrations (e.g. "001_create_posts.rb") use `schema_info`.
+                # Timestamp migrations use `schema_migrations`. Passing `schema_migrations` for
+                # integer migrations would break apps that already track them in `schema_info`.
+                return {} if table == DEFAULT_MIGRATIONS_TABLE
+
+                {table:}
               end
 
               def migrations_table

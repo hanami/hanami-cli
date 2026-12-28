@@ -17,6 +17,8 @@ and this project adheres to [Break Versioning](https://www.taoensso.com/break-ve
 
 ### Fixed
 
+- Fix `hanami db migrate` for apps with integer migrations, such as `001_create_posts.rb`. Since 3.1.0, these migrations failed with "More than 1 row in migrator table". Integer migrations once again track their version in `schema_info`. (@timriley)
+
 ### Security
 
 [Unreleased]: https://github.com/hanami/hanami-cli/compare/v3.1.0...main

@@ -575,6 +575,52 @@ RSpec.describe Hanami::CLI::Commands::App::DB::Migrate, :app_integration do
     end
   end
 
+  context "integer migrations" do
+    def before_prepare
+      write "config/db/migrate/001_create_posts.rb", <<~RUBY
+        ROM::SQL.migration do
+          change do
+            create_table :posts do
+              primary_key :id
+              column :title, :text, null: false
+            end
+          end
+        end
+      RUBY
+    end
+
+    before do
+      ENV["DATABASE_URL"] = sqlite_url("db/app.sqlite3", dir: @dir)
+      db_create
+    end
+
+    it "runs integer migrations" do
+      connection = Hanami.app["db.gateway"].connection
+
+      command.call
+
+      expect(connection.tables).to include :posts
+      expect(connection.tables).not_to include :comments
+      expect(connection[:schema_info].to_a).to eq [{version: 1}]
+
+      write "config/db/migrate/002_create_comments.rb", <<~RUBY
+        ROM::SQL.migration do
+          change do
+            create_table :comments do
+              primary_key :id
+              column :body, :text, null: false
+            end
+          end
+        end
+      RUBY
+
+      command.call
+
+      expect(connection.tables).to include :posts, :comments
+      expect(connection[:schema_info].to_a).to eq [{version: 2}]
+    end
+  end
+
   describe "automatic test env execution" do
     before do
       ENV["DATABASE_URL"] = sqlite_url("db/app.sqlite3", dir: @dir)
