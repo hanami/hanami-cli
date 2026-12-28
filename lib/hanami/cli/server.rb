@@ -58,9 +58,17 @@ module Hanami
       private
 
       def extract_rack_fallback_options(options)
-        RACK_FALLBACK_OPTIONS.filter_map do |(name, rack_name)|
+        pairs = RACK_FALLBACK_OPTIONS.filter_map do |(name, rack_name)|
           options[name] && [rack_name, options[name]]
         end
+
+        # Puma treats options outside this list as defaults. This lets its config file
+        # supply multiple binds without losing the development host for a bare `port`.
+        if options[:default_bind]
+          pairs << [:user_supplied_options, OVERRIDING_OPTIONS.values + [:app]]
+        end
+
+        pairs
       end
 
       def extract_overriding_options(options)
