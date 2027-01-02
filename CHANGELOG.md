@@ -17,6 +17,8 @@ and this project adheres to [Break Versioning](https://www.taoensso.com/break-ve
 
 ### Fixed
 
+- Quote the database name correctly when checking whether a Postgres database exists. Previously, a name containing spaces or other shell metacharacters reached `psql` with stray backslashes, or broke the command. (@parndt)
+
 ### Security
 
 [Unreleased]: https://github.com/hanami/hanami-cli/compare/v3.1.0...main
