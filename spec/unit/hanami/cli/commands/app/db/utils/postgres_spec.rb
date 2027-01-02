@@ -19,6 +19,49 @@ RSpec.describe Hanami::CLI::Commands::App::DB::Utils::Postgres do
     allow(database).to receive(:database_uri).and_return(database_uri)
   end
 
+  describe "#exists?" do
+    subject(:database) {
+      described_class.new(slice: Object.new, gateway_name: :default, system_call:)
+    }
+
+    let(:system_call) { double(:system_call) }
+    let(:result) { double(:result, successful?: true, stdout: "#{name}|hanami|UTF8") }
+    let(:host) { "localhost" }
+    let(:port) { nil }
+    let(:user) { nil }
+    let(:password) { nil }
+    let(:query) { nil }
+
+    before do
+      allow(database).to receive(:name).and_return(name)
+      allow(system_call).to receive(:call).and_return(result)
+    end
+
+    def psql_arguments
+      command = nil
+      expect(system_call).to have_received(:call) { |cmd, **| command = cmd }
+      Shellwords.split(command)
+    end
+
+    context "with a plain database name" do
+      let(:name) { "bookshelf_development" }
+
+      it "lists the database by name" do
+        expect(database.exists?).to be(true)
+        expect(psql_arguments).to eq ["psql", "-t", "-A", "-c", "\\list bookshelf_development", "template1"]
+      end
+    end
+
+    context "with a database name containing shell metacharacters" do
+      let(:name) { "book shelf's;dev" }
+
+      it "passes the name to psql unchanged, as part of a single argument" do
+        database.exists?
+        expect(psql_arguments).to eq ["psql", "-t", "-A", "-c", "\\list book shelf's;dev", "template1"]
+      end
+    end
+  end
+
   describe "#cli_env_vars" do
     let(:host) { "localhost" }
     let(:port) { 5433 }

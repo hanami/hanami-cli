@@ -37,7 +37,8 @@ module Hanami
               # @api private
               # @since 2.2.0
               def exists?
-                result = system_call.call("psql -t -A -c '\\list #{escaped_name}' template1", env: cli_env_vars)
+                list_command = Shellwords.escape("\\list #{name}")
+                result = system_call.call("psql -t -A -c #{list_command} template1", env: cli_env_vars)
                 raise Hanami::CLI::DatabaseExistenceCheckError.new(result.stderr) unless result.successful?
 
                 result.stdout.include?("#{name}|") # start_with?
