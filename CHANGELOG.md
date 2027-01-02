@@ -17,7 +17,7 @@ and this project adheres to [Break Versioning](https://www.taoensso.com/break-ve
 
 ### Fixed
 
-- Quote the database name correctly when checking whether a Postgres database exists. Previously, a name containing spaces or other shell metacharacters reached `psql` with stray backslashes, or broke the command. (@parndt)
+- Quote the database name correctly when checking whether a Postgres database exists. Previously, a name containing spaces or other shell metacharacters reached `psql` with stray backslashes, or broke the command. (@parndt in #501)
 
 ### Security
 
