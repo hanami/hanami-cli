@@ -3,9 +3,6 @@ name:
   constant: Hanami::CLI
   title: Hanami CLI
 github_org: hanami
-ci:
-  matrix:
-    rack: ["~> 2.0", "~> 3.0"]
 gemspec:
   authors: ["Hanakai team"]
   email: ["info@hanakai.org"]
